@@ -48,6 +48,18 @@ _Avoid_: Office category, department, sector
 A render-ready projection of canonical **Service** / **Office** / **Category** records, shaped for exactly one route's template. Built by a resolver in `app/utils/pageViews.ts` (`categoryView`, `serviceDetailView`, `officeView`), which reads through the `configHelper` accessors and returns a `View` or `undefined`. A page's `<script setup>` calls one resolver and renders the result; it holds no resolution or mapping logic. A **View** is never a domain entity — it carries no identity and is not persisted.
 _Avoid_: DTO, model, ViewModel, page
 
+**Attraction**:
+A place of interest in the city surfaced on the `/tourism` page (e.g. a landmark or park), held as a `TourismAttraction` in `app/config/tourism.json`. Explicitly **not** a **Service** (nothing is transacted at it), and not an **Office**, **Agency**, or **Barangay** (it is a place to visit, not a body that delivers Services). An Attraction belongs to exactly one **Tourism Category**.
+_Avoid_: Service, Office, Agency, Barangay, landmark (as the entity name — a landmark is one kind of Attraction)
+
+**Tourism Category**:
+The facet vocabulary that groups **Attractions** for browsing on the `/tourism` page, held as `TourismCategory` records in `app/config/tourism.json`. **Not** the **Category** above: that **Category** classifies **Services** by presenting need, while a Tourism Category classifies Attractions only — the shared word is a name collision, and the two vocabularies never mix. Always qualify it as **Tourism Category** where a reader could mean the Service one.
+_Avoid_: Category (unqualified, where the Service **Category** could be meant), section, type
+
+**Tourism Event**:
+A dated happening surfaced on the `/tourism` page, held as a `TourismEvent` in `app/config/tourism.json`. It is an occurrence with a date, not a place — distinct from an **Attraction**, which persists — and not a **Service**.
+_Avoid_: Service, Attraction (a place, not a happening), announcement
+
 ## Relationships
 
 - **Service → providedBy → Office** (city department; many-to-one)
@@ -61,3 +73,6 @@ _Avoid_: DTO, model, ViewModel, page
 - A Service's Category is independent of its Office's Office Group
 - An Official is a person; an Office is an organization — the head relationship links the two, never merges them
 - **A View projects canonical records for one route** — built by a resolver, consumed by exactly one page
+- **Attraction → belongs to → Tourism Category** (exactly one; a Tourism Category groups many Attractions)
+- **Tourism data is config-owned** — Attractions, Tourism Categories, and Tourism Events live in `app/config/tourism.json` (`TourismConfig`) and are **not** part of the canonical Service spine established by ADR-0001; no Service, Office, Agency, or Barangay relationship is implied by an Attraction
+- **Tourism Category is not Category** — the former groups Attractions, the latter groups Services; the name collision is explicit and the two never classify each other's records
